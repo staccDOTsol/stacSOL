@@ -1,4 +1,4 @@
-import { Connection, PublicKey } from '@solana/web3.js'
+import { Connection, PublicKey, StakeProgram } from '@solana/web3.js'
 import { MINT, POOL } from './constants'
 
 export interface PoolState {
@@ -19,7 +19,9 @@ export interface PoolState {
   epochFeeNumer: bigint
   // Reference values, useful to show drift between syncs.
   mintSupply: bigint        // Token-2022 mint.supply (live)
-  reserveLamports: bigint   // reserve stake account .lamports (live)
+  reserveLamports: bigint   // gross reserve stake account balance
+  withdrawableReserveLamports: bigint
+  reserveSlot: number
 }
 
 // StakePool offsets — spl-stake-pool v1.0.0 layout, fixed-position prefix
@@ -56,9 +58,18 @@ export async function fetchPool(conn: Connection): Promise<PoolState> {
   const mintSupply = mintAcc.data.readBigUInt64LE(36)
 
   // Reserve stake account (address only known after parsing pool).
-  const reserveAcc = await conn.getAccountInfo(reserveStake, 'processed')
+  const [reserveRead, currentRent] = await Promise.all([
+    conn.getAccountInfoAndContext(reserveStake, 'processed'),
+    conn.getMinimumBalanceForRentExemption(StakeProgram.space, 'processed'),
+  ])
+  const reserveAcc = reserveRead.value
   if (!reserveAcc) throw new Error(`reserve stake not found at ${reserveStake.toBase58()}`)
+  if (!reserveAcc.owner.equals(StakeProgram.programId) || reserveAcc.data.length !== StakeProgram.space ||
+      reserveAcc.data.readUInt32LE(0) !== 1 || currentRent <= 0) throw new Error('Cannot verify the stake reserve')
   const reserveLamports = BigInt(reserveAcc.lamports)
+  const recordedRent = reserveAcc.data.readBigUInt64LE(4)
+  const rentFloor = recordedRent > BigInt(currentRent) ? recordedRent : BigInt(currentRent)
+  const withdrawableReserveLamports = reserveLamports > rentFloor ? reserveLamports - rentFloor : 0n
 
   return {
     validatorList,
@@ -73,5 +84,7 @@ export async function fetchPool(conn: Connection): Promise<PoolState> {
     epochFeeNumer,
     mintSupply,
     reserveLamports,
+    withdrawableReserveLamports,
+    reserveSlot: reserveRead.context.slot,
   }
 }

@@ -3,7 +3,7 @@
 // Lives separately from Guide so it stays scannable and source-of-truth for
 // the questions people actually ask in DMs / TG / X. Updated as new questions
 // land. Pulls live pool numbers from the same `usePool` hook the homepage
-// uses so the bankrun math always reflects current state, not a stale doc.
+// uses so reserve liquidity reflects the observed on-chain state, not a stale doc.
 //
 // Questions ordered by frequency in the wild (Danny + early holders' DMs).
 // "Is it safe?" first, fee math second, yield/decay third, mechanics last.
@@ -96,76 +96,16 @@ export default function Faq() {
 
         <Section title="Safety">
           <Q
-            q="Can I get my SOL back? Is the reserve actually solvent?"
-            a={<BankrunMath />}
+            q="How much SOL can holders redeem now?"
+            a={<ReserveLiquidity />}
           />
           <Q
-            q='What happens if everyone burns at once ("bank run")?'
-            a={
-              <>
-                <p>
-                  Everyone gets the advertised rate. The redemption rate is
-                  defined as <code>total_SOL ÷ total_stacSOL</code>. When you
-                  burn, both numerator and denominator drop proportionally —
-                  the rate stays flat through any volume of simultaneous
-                  burns.
-                </p>
-                <p>
-                  The reserve account is on chain. Look it up. If it ever
-                  drifts below <code>supply × rate × 0.931</code> (the 0.931
-                  is the 6.9% withdraw fee that stays in the pool), that
-                  would be a real problem. Today it sits comfortably above.
-                </p>
-              </>
-            }
+            q="What happens if several holders request SOL at once?"
+            a={<p>The pool processes withdrawals in transaction order. Each successful withdrawal reduces the reserve. A later request fails if its payout exceeds the remaining spendable SOL. A failed withdrawal leaves the holder’s stacSOL in their account.</p>}
           />
           <Q
-            q="What if I can't burn because someone else burned first?"
-            a={
-              <>
-                <p>
-                  Doesn't work that way. Burns don't compete for a pool of
-                  liquidity — each burn is an independent <code>WithdrawSol</code>{' '}
-                  ix that pulls SOL from the reserve at the exact rate at that
-                  slot. There's no AMM, no order book, no slippage, no priority
-                  ordering. First to land = same rate as last to land.
-                </p>
-                <p>
-                  Only failure mode is the reserve being literally empty,
-                  which the bankrun math rules out as long as deposits =
-                  supply × rate.
-                </p>
-              </>
-            }
-          />
-          <Q
-            q="What if the reserve runs out of liquid SOL because it's all staked?"
-            a={
-              <>
-                <p>
-                  <strong>Currently a non-issue: zero validators have been
-                  delegated.</strong> 100% of the reserve sits as liquid SOL
-                  in the reserve stake account, payable instantly via{' '}
-                  <code>WithdrawSol</code>. No epoch-bounded un-staking
-                  delays, no "stuck for 2.3 days" wait that other LSTs
-                  inherit from their delegated validator portions.
-                </p>
-                <p>
-                  Why no delegation? The validator inflation yield (~7% APR
-                  baseline) is dwarfed by the 5,400%+ premium the
-                  Token-2022 burn loop is currently producing. Locking SOL
-                  in stake accounts to capture an extra 7% would directly
-                  trade liquid-bankrun-safety for a rounding error of yield.
-                  Bad trade.
-                </p>
-                <p>
-                  Sanctum's program supports delegation if/when the burn
-                  premium decays enough that staking yield matters. Until
-                  then: every SOL in the reserve can be paid out
-                  immediately. Nothing&apos;s "locked in stake for an epoch".
-                </p>
-              </>
-            }
+            q="When does delegated stake become spendable SOL?"
+            a={<p>The validator earns staking rewards on effective stake. Moving stake back to the reserve requires deactivation and an epoch transition. New deposits can also add liquid SOL. An eligible stake-account withdrawal pays in stake, which the holder can deactivate and later withdraw.</p>}
           />
           <Q
             q='"What if there is literally a bug and the reserve under-pays?"'
@@ -303,29 +243,8 @@ export default function Faq() {
             }
           />
           <Q
-            q="Why is on-site burn always better than selling on a DEX?"
-            a={
-              <>
-                <p>Two reasons stack:</p>
-                <ol>
-                  <li>
-                    <strong>DEX prices have to absorb the 6.9% transfer fee.</strong>{' '}
-                    Buyers on the other side of your sell pay 6.9% on the
-                    stacSOL they receive — so they bid down to compensate.
-                    You eat that bid-down on top of normal AMM slippage.
-                  </li>
-                  <li>
-                    <strong>On-site burn pays out at the exact redemption rate.</strong>{' '}
-                    No AMM curve, no slippage, no front-running. <code>WithdrawSol</code>{' '}
-                    is a deterministic function of <code>amount × rate</code>.
-                  </li>
-                </ol>
-                <p>
-                  Net: on-site fill is structurally better, often by 3–5%+
-                  depending on DEX depth. Always burn here.
-                </p>
-              </>
-            }
+            q="How do a pool withdrawal and a DEX sale compare?"
+            a={<p>A pool withdrawal uses the recorded exchange rate, applies the pool’s withdrawal fee and requires available reserve SOL. A DEX sale uses the market’s quoted price, trading fees and available liquidity. Transfers of stacSOL may also incur its Token-2022 transfer fee.</p>}
           />
           <Q
             q="What's the referral 50% / 3.45% thing?"
@@ -579,19 +498,9 @@ export default function Faq() {
             a={
               <>
                 <p>
-                  Into the pool's reserve stake account on chain — a single
-                  publicly-addressable Sanctum-program-owned account. Not a
-                  custodial wallet, not a multisig, not an off-chain
-                  anything. You can read its lamport balance from any RPC.
-                </p>
-                <p>
-                  <strong>Currently no SOL is delegated to validators.</strong>{' '}
-                  The reserve sits 100% liquid so withdraws land
-                  instantly. Other LSTs delegate most of their reserve to
-                  validators (earning ~7% inflation yield) at the cost of
-                  epoch-bounded un-staking delays before the SOL can pay
-                  out — we skip that entirely until the burn-loop premium
-                  decays enough to make 7% inflation yield matter.
+                  Deposits enter the pool’s reserve stake account. The pool targets all deployable stake to Holosol’s vote account{' '}
+                  <a href="https://solscan.io/account/MJnfCZPZFDjKVMDSiNAug4gdeURDM1CpJQtFyL23NL9">MJnfCZ…NL9</a>.
+                  Rent and amounts below the next delegation minimum remain in the reserve. The validator list and native stake accounts show activation and cooldown by epoch.
                 </p>
               </>
             }
@@ -676,7 +585,7 @@ export default function Faq() {
 }
 
 // -----------------------------------------------------------------------------
-// Live stats card — pulls current pool state and renders the bankrun math
+// Live stats card — reads current backing, supply, rate, and withdrawable reserve
 // using actual numbers, so the FAQ doesn't go stale.
 // -----------------------------------------------------------------------------
 
@@ -687,17 +596,6 @@ function LiveStats() {
   const total = Number(pool.poolTotalLamports) / 1e9
   const supply = Number(pool.poolTokenSupplyAccounting) / 1e9
   const rate = supply > 0 ? total / supply : 0
-  // First-round payout: each user's burn yields 0.931 × amount × rate.
-  // The remaining 0.069 lands in the manager fee account as stacSOL.
-  // The protocol's mech burns those manager fees, which pays out the
-  // remaining ~6.9% of reserve in a follow-on cascade. Net effect across
-  // ALL rounds: the entire reserve pays out, supply → 0, rate climbs
-  // monotonically from Token-2022 withheld being harvested (supply drops
-  // without reserve outflow). The "surplus" below is the SOL waiting to
-  // pay out the cascade rounds — NOT idle profit, NOT extractable rent.
-  const userBurnOut = supply * 0.931 * rate
-  const cascadeRemaining = total - userBurnOut
-
   return (
     <section className="max-w-[860px] mx-auto px-6 py-8">
       <div className="rounded border border-[rgb(34_238_136_/_0.35)] bg-[rgb(34_238_136_/_0.04)] p-5">
@@ -705,38 +603,12 @@ function LiveStats() {
           live pool state · refreshes every 10s
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[13px]">
-          <Stat label="reserve SOL (100% liquid)" value={total.toFixed(4)} />
+          <Stat label="total pool backing (SOL)" value={total.toFixed(6)} />
+          <Stat label="available reserve (SOL)" value={(Number(pool.withdrawableReserveLamports) / 1e9).toFixed(9)} tone="green" />
           <Stat label="stacSOL supply" value={supply.toFixed(4)} />
-          <Stat label="redemption rate" value={rate.toFixed(6)} />
-          <Stat
-            label="cascade remainder"
-            value={`${cascadeRemaining.toFixed(4)} SOL`}
-            tone="green"
-          />
+          <Stat label="SOL per stacSOL, before pool fees" value={rate.toFixed(6)} />
         </div>
-        <p className="mt-3 text-[11px] text-[var(--color-dim)] leading-relaxed">
-          <strong>Round 1</strong> — every holder burns at the same instant:{' '}
-          <code>{supply.toFixed(2)} × 0.931 × {rate.toFixed(4)} = {userBurnOut.toFixed(2)} SOL</code>{' '}
-          paid out to users; <code>{(supply * 0.069).toFixed(2)}</code> stacSOL
-          accumulates in the manager fee account.{' '}
-          <strong>Round 2+</strong> — the protocol&apos;s mech immediately
-          burns those manager-fee tokens, paying out the remaining{' '}
-          <code>{cascadeRemaining.toFixed(2)} SOL</code> in a recursive
-          cascade (manager burn → small fee back to manager → burn → …).
-        </p>
-        <p className="mt-2 text-[11px] text-[var(--color-dim)] leading-relaxed">
-          Net: the <strong>entire {total.toFixed(2)} SOL</strong> reserve
-          pays out by the end of a complete bankrun. Supply → 0. The rate
-          actually <em>climbs</em> mid-cascade because every Token-2022
-          transfer (manager-fee routing) triggers a 6.9% withhold, which
-          the harvest loop burns within 5 minutes — supply drops without
-          touching the reserve.
-        </p>
-        <p className="mt-2 text-[11px] text-[var(--color-dim)] leading-relaxed">
-          Zero SOL is delegated to validators. Every lamport is payable
-          instantly via <code>WithdrawSol</code> (no epoch-bounded
-          un-staking like other LSTs).
-        </p>
+        <p className="mt-3 text-[11px] text-[var(--color-dim)]">Reserve observed at slot {pool.reserveSlot.toLocaleString()}. A withdrawal must fit the reserve when it executes.</p>
       </div>
     </section>
   )
@@ -764,65 +636,13 @@ function Stat({
 }
 
 // -----------------------------------------------------------------------------
-// Reusable bankrun math block — referenced by the first FAQ Q since it's the
-// most-asked question.
-// -----------------------------------------------------------------------------
-
-function BankrunMath() {
-  const { pool } = usePool()
-  if (!pool) return <p>(loading live pool state…)</p>
-  const total = Number(pool.poolTotalLamports) / 1e9
-  const supply = Number(pool.poolTokenSupplyAccounting) / 1e9
-  const rate = supply > 0 ? total / supply : 0
-  const round1Out = supply * 0.931 * rate
-  const cascadeRemaining = total - round1Out
+function ReserveLiquidity() {
+  const { pool, error } = usePool()
+  if (!pool) return <p>{error ? 'Reserve reading unavailable.' : 'Reading the pool reserve…'}</p>
   return (
     <>
-      <p>
-        Yes. The pool is fully backed at the redemption rate — by
-        construction, since the rate is <em>defined</em> as{' '}
-        <code>total_SOL ÷ supply</code>. Today (live numbers above):
-      </p>
-      <ul>
-        <li>Reserve: <code>{total.toFixed(2)} SOL</code></li>
-        <li>Supply: <code>{supply.toFixed(2)} stacSOL</code></li>
-        <li>Rate: <code>{rate.toFixed(4)}</code></li>
-      </ul>
-      <p>
-        <strong>Round 1 — everyone burns at the same instant.</strong>{' '}
-        <code>WithdrawSol</code> burns 93.1% of each user&apos;s amount
-        (paying them <code>0.931 × amount × rate</code>) and routes the
-        6.9% manager fee to the pool&apos;s manager fee account as
-        stacSOL. Total user payout: <code>{round1Out.toFixed(2)} SOL</code>.
-        Remaining in reserve:{' '}
-        <code>{cascadeRemaining.toFixed(2)} SOL</code>.
-      </p>
-      <p>
-        <strong>Round 2+ — the manager burns the fees.</strong> Per the
-        protocol mech, every stacSOL that lands in the manager fee account
-        gets burned. Each manager-burn does the same 0.931/0.069 split,
-        recursively, with the remainder cascading back to the fee account
-        and burning again. Geometric sum: the remaining{' '}
-        <code>{cascadeRemaining.toFixed(2)} SOL</code> pays out across the
-        cascade rounds.
-      </p>
-      <p>
-        <strong>
-          Net across the full bankrun: every lamport in the reserve pays
-          out, supply goes to ~0, and the rate <em>climbs</em> through the
-          cascade
-        </strong>{' '}
-        because every Token-2022 transfer (each manager-fee routing) triggers
-        a 6.9% withhold that the harvest loop burns within 5 minutes —
-        supply drops without any reserve outflow. Late burners get a
-        better rate than early burners.
-      </p>
-      <p>
-        Translation: not only is the reserve solvent, the protocol is
-        designed so a bankrun makes the rate go UP for the people still
-        burning. Zero shortfall, mathematically — the only "lost" amount
-        is rounding dust on Token-2022 transfer-fee math.
-      </p>
+      <p>At slot {pool.reserveSlot.toLocaleString()}, the pool had <strong>{(Number(pool.withdrawableReserveLamports) / 1e9).toFixed(9)} SOL</strong> available for immediate withdrawals after rent. Total recorded backing was {(Number(pool.poolTotalLamports) / 1e9).toFixed(6)} SOL.</p>
+      <p>The redemption rate uses all pool backing. A native SOL withdrawal also needs enough spendable reserve to cover the payout after pool fees. A DEX sale depends on separate market liquidity and its quoted price.</p>
     </>
   )
 }
@@ -839,9 +659,7 @@ function Hero() {
         FAQ
       </h1>
       <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-dim)] max-w-[640px]">
-        Direct answers to questions people actually ask. No marketing fluff.
-        Math is checked against live pool state — the bankrun numbers below
-        update every 10 seconds.
+        The reserve and backing figures below refresh from on-chain pool data every ten seconds.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         {[

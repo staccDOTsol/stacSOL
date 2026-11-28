@@ -27,7 +27,7 @@ This repo is the **dApp + serverless API + operational scripts** for the protoco
 
 Two yield sources, both compounding into the numerator/denominator ratio:
 
-1. **Staking yield** — backing SOL is held in the pool reserve (currently 100% liquid; the architecture supports validator delegation but isn't using it yet, by choice).
+1. **Staking yield** — stacSOL delegates all stake the pool can deploy to the Holosol validator. Deposits first enter the reserve. Rent and amounts too small for another delegation stay there until the balance grows. Pool backing includes delegated stake, activating stake and the available reserve.
 2. **Token-2022 transfer-fee burn loop** — every transfer of stacSOL withholds 6.9% of the moved amount. Cross-pair DEX trades, swaps, and CEX deposits all trigger transfers. The withheld portion gets harvested by `scripts/burn-loop.ts` every 5 minutes:
    - `WithdrawWithheldTokensFromAccounts` → manager ATA
    - `BurnChecked` → drops `mint.supply`
@@ -36,6 +36,13 @@ Two yield sources, both compounding into the numerator/denominator ratio:
 Result: NAV goes up. Both `mint.supply` and `pool.pool_token_supply` shrink, `pool.total_lamports` is unchanged, ratio rises monotonically.
 
 ---
+
+### Delegation and redemptions
+
+The Holosol vote account is `MJnfCZPZFDjKVMDSiNAug4gdeURDM1CpJQtFyL23NL9`. At finalized slot 475094486 in epoch 1099, 274.324749081 SOL was activating toward Holosol. The reserve held 0.002282880 SOL, equal to its recorded rent reserve. [Delegation transaction](https://solscan.io/tx/4dotf5uepbjL8LnwnuDS3As7N3EAYMnCMW52c8TfjLEwgXTSRHFuyYAqH2NfkrAcxdYi8BKPLm7jeR6JKnVj321y)
+
+Pool NAV uses the pool's recorded total lamports and token supply. An immediate `WithdrawSol` must also fit the SOL available in the reserve after rent. New deposits and stake returning after cooldown can replenish the reserve. A stake-account withdrawal, when eligible, pays in delegated stake and follows Solana's deactivation schedule before its principal becomes spendable SOL. [Live reserve and pool backing](https://stacsol.app/faq)
+
 
 ## What's in this repo
 
@@ -52,7 +59,7 @@ Notable client surfaces:
 - `/portfolio` — DLMM positions (HawkFi-managed + direct), claim/withdraw flows
 - `/liquidity` — Raydium CPMM zap-in/out
 - `/singlesided` — Meteora DLMM concentrated single-sided LP
-- `/faq` — bankrun math + safety + fee mechanics, rendered against live pool state
+- `/faq` — reserve liquidity, backing and fee mechanics, rendered against live pool state
 - `/guide` — narrative walkthrough
 
 Notable serverless routes:
@@ -138,7 +145,7 @@ RPC_URL="https://mainnet.helius-rpc.com/?api-key=89a5704a-97ad-4c43-9be4-f04dc03
 
 - **No custom Solana program code in this repo.** The on-chain pool is Sanctum's audited SPL stake-pool program. The Token-2022 mint uses standard SPL extensions only.
 - **Burn-loop authority** is the manager keypair. It can: harvest withheld fees, burn from the manager ATA, update the pool. It CANNOT: drain the reserve, change the mint's transfer-fee config without governance, mint new stacSOL out of nowhere (mint authority is held by the pool program, not the keypair).
-- **Reserve solvency**: `pool.total_lamports / pool.pool_token_supply` is what the program pays out on `WithdrawSol`. Per the SPL stake-pool program, that ratio cannot regress. See `/faq` for the bankrun math.
+- **Reserve liquidity.** Pool NAV uses `pool.total_lamports / pool.pool_token_supply`. A `WithdrawSol` payout is also limited by available reserve SOL and the configured withdrawal fee. The FAQ displays total backing and available reserve side by side.
 - **No keys in this repo.** `.env`, `.env.local`, `keys/`, `*.keypair.json`, `secret*.json` are all gitignored.
 
 If you find a vulnerability, DM [@notstacc](https://t.me/notstacc) on Telegram before disclosing publicly.

@@ -157,13 +157,13 @@ function Mechanic() {
         <FeatureCard
           symbol="★"
           title="Mint (deposit)"
-          body="Deposit SOL → receive stacSOL at NAV. No slippage, no AMM. Direct against the protocol's staked reserves."
+          body="Deposit SOL into the pool reserve. The program mints stacSOL at its recorded exchange rate after applicable fees."
           tone="green"
         />
         <FeatureCard
           symbol="♻"
           title="Burn (redeem)"
-          body="Return stacSOL → receive SOL at NAV plus accrued yield. Direct against the pool. Always a better fill than DEX."
+          body="Redeem stacSOL at the pool rate after withdrawal fees, up to the SOL available in the reserve."
           tone="green"
         />
         <FeatureCard
@@ -195,7 +195,7 @@ function Rules() {
         <Rule
           n="2"
           title="Burn only on the official site"
-          body="Redeem stacSOL for SOL only on the official site. Never sell on Jupiter or secondary AMMs."
+          body="Check the live reserve before redeeming. Compare a DEX quote separately if the reserve cannot cover the payout."
         />
         <Rule
           n="3"

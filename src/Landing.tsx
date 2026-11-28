@@ -392,7 +392,7 @@ function HeroBlock({ perf }: { perf: PerfState }) {
               %
             </span>
           </div>
-          <div className="meta-sub">liquid SOL reserve</div>
+          <div className="meta-sub">SOL across reserve and stake</div>
         </div>
         <div className="meta-cell">
           <div className="meta-k">implied APR</div>
@@ -430,7 +430,7 @@ function HeroBlock({ perf }: { perf: PerfState }) {
           href="/faq"
           style={{ borderColor: 'transparent' }}
         >
-          Read the bankrun math
+          Check the live reserve
           <span className="arrow">↗</span>
         </a>
       </div>
@@ -594,11 +594,11 @@ function Architecture() {
               margin: 0,
             }}
           >
-            Backing SOL sits in the pool reserve. The redemption ratio is{' '}
+            Backing includes the reserve and validator stake. The redemption ratio is{' '}
             <span className="mono" style={{ color: 'var(--ink)' }}>
               total_lamports / pool_token_supply
             </span>
-            . The program has no code path that can decrease it.
+            . Immediate withdrawals depend on available reserve SOL.
           </p>
         </div>
         <div style={{ padding: '40px 0 40px 32px' }}>
@@ -722,7 +722,7 @@ function FaqStrip() {
           Reasonable <em>questions.</em>
         </h2>
         <p className="section-lede">
-          The full bankrun math, safety properties, fee mechanics, and operator
+          Live reserve liquidity, delegation, fee mechanics, and operator
           authorities are documented and rendered against live pool state at{' '}
           <a
             href="/faq"
@@ -851,7 +851,7 @@ function GameSection() {
         <div className="proof">
           <div className="proof-n">RATE</div>
           <div className="proof-text">
-            Fewer tokens after every round. The same SOL reserve backs a
+            Fewer tokens after every round. The same pool backing supports a
             smaller denominator. Everyone holding stacSOL gets paid by
             people playing.
           </div>

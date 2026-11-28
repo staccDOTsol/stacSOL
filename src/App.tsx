@@ -103,6 +103,7 @@ function PoolStats({ pool, rate, perf }: { pool: PoolState | null; rate: number;
   const supply = pool ? Number(pool.poolTokenSupplyAccounting) / 1e9 : 0
   const stats = [
     { k: 'Backing', v: fmt(backing), u: 'SOL', s: 'pool.total_lamports' },
+    { k: 'Available reserve', v: pool ? fmt(Number(pool.withdrawableReserveLamports) / 1e9) : '—', u: 'SOL', s: 'after stake-account rent' },
     { k: 'Supply', v: fmt(supply), u: 'stacSOL', s: 'pool.pool_token_supply' },
     {
       k: 'Redemption rate',
