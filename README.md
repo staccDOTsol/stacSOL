@@ -1,3 +1,9 @@
+<a href="https://fullstacc.fun"><img src="https://fullstacc.fun/hero.svg" alt="FullStacc Radio — Night Shift 24/7. Listen live." width="100%"></a>
+
+▶ **[Listen live — FullStacc Radio 24/7](https://fullstacc.fun)** · [Embed the player](https://fullstacc.fun/embed) · [Stream URL](https://fullstacc.fun/stream)
+
+---
+
 # stacSOL
 
 A hyper-yielding Solana LST. Built on the audited Sanctum SPL stake-pool program with a Token-2022 6.9% transfer-fee burn loop layered on top — so NAV climbs from staking yield AND from every cross-pair DEX trade. The redemption rate is mathematically monotonic up; the program has no code path that can decrease it.
