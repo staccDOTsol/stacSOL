@@ -202,10 +202,10 @@ def main():
 
     who = None
     for amount, owner, address in sorted(holders, reverse=True):
-        if amount < 10**7 or address == p["toll_account"]:
+        if amount < 10**4 or address == p["toll_account"]:
             continue
         info = rpc("getAccountInfo", owner, {"encoding": "base64", "dataSlice": {"offset": 0, "length": 0}})["value"]
-        if info and info["owner"] == SYSTEM and info["lamports"] > 5 * 10**7:
+        if info and info["owner"] == SYSTEM and info["lamports"] > 2 * 10**6:
             who = (min(amount, 10**9 if reserve > 10**9 else 10**7), owner, address, info["lamports"])
             break
     if not who:
@@ -235,6 +235,8 @@ def main():
         s, why, after = simulate(holder, update + split, [new])
         got = 0 if why else struct.unpack_from("<Q", base64.b64decode(after[0]["data"][0]), 156)[0]
         print(f"simulated at slot {s:,}, exit of {part / 1e9:.9f} tokens through a stake account: " + (f"refused, {why}" if why else f"{got / 1e9:.9f} SOL, {got / part:.6f} per token, free to withdraw from the next epoch on"))
+    if before < 1.5 * 10**7:
+        return
     enter = (program, [(POOL, False, True), (authority, False, False), (p["reserve"], False, True), (owner, True, True), (address, False, True), (p["toll_account"], False, True), (address, False, True), (p["mint"], False, True), (SYSTEM, False, False), (TOKEN_2022, False, False)], b"\x0e" + struct.pack("<Q", 10**7))
     s, why, _ = simulate(owner, update + [enter], [address])
     print(f"simulated at slot {s:,}, entry with 0.01 SOL: " + (f"refused, {why}" if why else "accepted"))

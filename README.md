@@ -44,9 +44,9 @@ Each row is one transaction that the pool program settled at that ratio.
 | 2026-09-19 19:24 | 3.198168 | [exit](https://solscan.io/tx/5ucvZvxw4Gs4Au35LbnvTMzgvr5XdSUQML5aG4Z8pWr8JwKKvi5dKpQTGtf86VdziTPswRiiHzDwXsGWFxn7WnXg) |
 | 2026-12-25 16:51 | 3.198236 | the command above |
 
-- **From 1.0 to 3.198 in 231 days, +219.8%.** The slope of that line: 347% simple and 527% compound, both annualized over 231 days.
+- **From 1.0 to 3.198 in 231 days, +219.8%.** The slope of that line: 347% simple and 527% compound, both annualized over 231 days, on 274.462 SOL in the pool and a supply of 85.817 stacSOL.
 - Without the first four days, from 1.619 on 12 May: 157% simple and 198% compound, both annualized over 228 days.
-- **Flat since August.** From 3.190 on 15 August to 3.198 now: +0.26% in 132 days. JitoSOL, an ordinary liquid staking token, went from 1.318434 to 1.318626 SOL in its last full epoch alone; that is about 4.9% simple and 5.1% compound, annualized from that one epoch of 25.8 hours (pool `Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb`, this epoch's pair against the last epoch's pair in the same account).
+- **Flat since August.** From 3.190 on 15 August to 3.198 now: +0.26% in 132 days. JitoSOL, an ordinary liquid staking token, went from 1.318434 to 1.318626 SOL in its last full epoch alone; that is 4.93% simple and 5.05% compound, annualized from that one epoch of 25.8 hours (pool `Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb`, this epoch's pair against the last epoch's pair in the same account).
 - **The last 7 days:** from 3.198 to 3.198. No step.
 
 How the slopes are made: `years = seconds since launch / 31,557,600`, `simple = (ratio - 1) / years`, `compound = ratio ^ (1 / years) - 1`, launch 2026-05-08 07:27:53 UTC ([pool creation](https://solscan.io/tx/5qmPfYdfiWy1LYy98ruPGBVDB3zManke7qCF9ZUKSnRRbvs6o5ZATgaw4j6i6gdezUBbJYEucNuSDcEqFEVQSgeF)). They describe the past. They are not a forecast.
