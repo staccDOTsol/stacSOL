@@ -8,7 +8,19 @@
 
 **Given SOL, hold yielding-SOL.** A bot pays a toll to close an edge. The toll is burned. Your claim on SOL steps up. That step opens the next edge. You are not the liquidity provider. You are not staking.
 
-That is the design. Below is the coin as it stands, every number with the time it was read and a way to read it again.
+(The pool itself does delegate its SOL to a validator. That brings about 5% a year while it works, and it is not what the line is made of.)
+
+| Straight question | Answer |
+|---|---|
+| What is one worth? | The SOL in the pool divided by the stacSOL in existence. Both numbers stand in one account that anybody can read |
+| Is an exit paid with the next buyer's money? | No. It is paid out of the SOL in the pool, by that division, minus the exit toll. If nobody ever buys again, that stays the same |
+| Why did it go up? | Tolls were burned: same SOL, fewer tokens |
+| Is it going up now? | No. Flat since August, because nobody collects the tolls. [Why it stands still](#why-it-stands-still-now) |
+| Can the operator take the SOL? | No. The pool program has no instruction for that. No key can freeze an account, and new tokens are only made against SOL that comes in |
+| What is the worst the operator can do? | Raise the entry toll at any time and the exit toll in small, announced steps ([The cap](#the-cap)), or demand a second signature for the instant way out. The program has no such switch for the way out through a stake account |
+| How big is it? | 274.46 SOL, 683 owners |
+
+Below is the coin as it stands, every number with the time it was read and a way to read it again.
 
 X: [@thystaccfloweth](https://x.com/thystaccfloweth) · TG: [t.me/StaccPROOF](https://t.me/StaccPROOF)
 
@@ -48,6 +60,7 @@ Each row is one transaction that the pool program settled at that ratio.
 - Without the first four days, from 1.619 on 12 May: 157% simple and 198% compound, both annualized over 228 days.
 - **Flat since August.** From 3.190 on 15 August to 3.198 now: +0.26% in 132 days. JitoSOL, an ordinary liquid staking token, went from 1.318434 to 1.318626 SOL in its last full epoch alone; that is 4.93% simple and 5.05% compound, annualized from that one epoch of 25.8 hours (pool `Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb`, this epoch's pair against the last epoch's pair in the same account).
 - **The last 7 days:** from 3.198 to 3.198. No step.
+- The account says 3.198236 because the pool was last updated in epoch 1118. It is epoch 1124 now. The next update, which anybody may send, takes it to 3.199052 (simulated on 2026-12-25 at slot 485,953,393). Nothing else is waiting in it.
 
 How the slopes are made: `years = seconds since launch / 31,557,600`, `simple = (ratio - 1) / years`, `compound = ratio ^ (1 / years) - 1`, launch 2026-05-08 07:27:53 UTC ([pool creation](https://solscan.io/tx/5qmPfYdfiWy1LYy98ruPGBVDB3zManke7qCF9ZUKSnRRbvs6o5ZATgaw4j6i6gdezUBbJYEucNuSDcEqFEVQSgeF)). They describe the past. They are not a forecast.
 
@@ -64,7 +77,7 @@ How the slopes are made: `years = seconds since launch / 31,557,600`, `simple = 
 ## Why it stands still now
 
 - **Nobody collects the tolls.** 6.217 stacSOL, 7.2% of the supply, are tolls that were withheld and never collected: 4.113 in 72 token accounts and 2.104 in the mint account. They still count as supply. Only the key `1115auCbbWyih9c5Nte4W6pPp89k6WNS2bH1DAZmsoQ` may collect them, and it has never signed a transaction ([its account](https://solscan.io/account/1115auCbbWyih9c5Nte4W6pPp89k6WNS2bH1DAZmsoQ)). The burn script in this repository has nothing it is allowed to collect.
-- **Staking adds nothing either.** 273.33 of the 274.46 SOL were deactivated in epoch 1118 (18 to 19 December). The validator they were delegated to, [Holosol](https://solscan.io/account/MJnfCZPZFDjKVMDSiNAug4gdeURDM1CpJQtFyL23NL9), last voted on 2026-11-30 at 14:21:49 UTC.
+- **Staking adds nothing either.** 273.33 of the 274.46 SOL were deactivated in epoch 1118 (18 to 19 December). The validator they were delegated to, [Holosol](https://solscan.io/account/MJnfCZPZFDjKVMDSiNAug4gdeURDM1CpJQtFyL23NL9), last voted on 2026-11-30 at 14:21:49 UTC. Its account shows later transactions, on 18 December: a withdrawal from the vote account and movements of stake. None of them is a vote.
 
 ## The cap
 
@@ -108,7 +121,7 @@ spl-stake-pool --program-id SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY withdraw
 | Collecting withheld tolls | `1115auCbbWyih9c5Nte4W6pPp89k6WNS2bH1DAZmsoQ` | has never signed |
 | Upgrading the pool program | `47SND7bGKvNXrqfP1bjsLCbwTgZhFBzAgmZ42QSkRScz`, not ours | the program is Sanctum's |
 
-The name stored on the chain is "Infinity Liquidity", symbol "infity", with a metadata address that no longer answers. Jupiter lists the same mint as stacSOL. The mint address decides, not the name.
+The name stored on the chain is "Infinity Liquidity", symbol "infity". The metadata address stored with it is `https://safeponzi-v79kvnzz45-2321s-projects.vercel.app/i.json`, one single Vercel deployment that answers 402 today. The word in that address changes nothing about what a stacSOL is a claim on. That stands above, in numbers. Jupiter lists the same mint as stacSOL. The mint address decides, not the name.
 
 This page describes a mechanism. It is not advice.
 
