@@ -6,7 +6,7 @@
 
 # stacSOL
 
-**Given SOL, hold yielding-SOL.** A bot pays a toll to close an edge. The toll is burned. Your claim on SOL steps up. That step opens the next edge. You are not the liquidity provider. You are not staking.
+**Given SOL, hold yielding-SOL.** A bot pays a toll to close an edge. When the toll is burned, your claim on SOL steps up. That step opens the next edge. You are not the liquidity provider, and the climb is not a staking yield.
 
 (The pool itself does delegate its SOL to a validator. That brings about 5% a year while it works, and it is not what the line is made of.)
 
